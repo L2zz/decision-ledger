@@ -50,6 +50,18 @@ localized. Resolution: explicit request > `OUTPUT_LANG` > project CLAUDE.md lang
 
 When gated, state in one line which final gate triggered it.
 
+### Batch execution is not exemption
+
+A user instruction that pre-orders several gated actions ("do all five, open a PR for each")
+does not waive the gate — it moves it: run **one collective gate before the first
+irreversible step** (list the actions, their targets/diffs, any undecided items; confirm the
+premises once), then proceed through the batch without re-gating every step. What the user
+approved was the *plan summary*, not the actual diffs — the gate is where they meet.
+
+Mechanical self-check (this exact failure was observed in soak): immediately before
+`gh pr create`, `gh pr merge`, or a push to the default branch — ask "did the gate run for
+this?" If not, run it then, before the command.
+
 ### When the user bypasses
 
 The user is the final decider — a bypass ("just do it", "skip the gate") is theirs to make and
