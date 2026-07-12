@@ -1,0 +1,35 @@
+name: Feature request
+description: Propose a surface, status, or store change
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        decision-ledger deliberately keeps a narrow scope: it consumes reviews
+        (never generates them), the human decides (never the tool), and the
+        gate runs only at final moments. It helps to note how your proposal
+        fits within these lines.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you solving?
+      description: Which accept moment slips through today, or what makes deciding harder than it should be.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed approach
+      description: Which surface / status / record field / store, and how the human stays the decider.
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope check
+      description: Does it conflict with the invariants?
+      options:
+        - "No conflict (consume-only · human decides · reasons never fabricated · final gates only)"
+        - "Might conflict — needs discussion"
+    validations:
+      required: true
