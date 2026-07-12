@@ -35,15 +35,32 @@ localized. Resolution: explicit request > `OUTPUT_LANG` > project CLAUDE.md lang
 
 ## When it fires (selectivity — break this and the gate trains people to click through it)
 
-**Final gates only**, never mid-work or per suggestion:
+**Final gates only**, never mid-work or per suggestion. The matrix:
 
-- Just before opening or merging a PR; just before a push.
-- Just before an irreversible/outbound action the agent proposed (destructive command, mass
-  edit, deploy).
-- A final review the user declares ("final review", "최종 리뷰하자").
-- Explicit request ("gate this", "결정 정리해줘").
+| moment | gate |
+|---|---|
+| mid-work edits · drafts · easily reversible changes | never |
+| push to your own feature branch | no — unless the user asks |
+| opening a draft PR | no (still work-in-progress) |
+| opening a PR / marking it ready-for-review | **yes** |
+| push to the default or a protected branch | **yes** |
+| merge · deploy · an irreversible/outbound agent action | **yes** |
+| the user declares a final review ("final review", "최종 리뷰하자") | **yes** |
+| explicit request ("gate this", "결정 정리해줘") | **yes** |
 
 When gated, state in one line which final gate triggered it.
+
+### When the user bypasses
+
+The user is the final decider — a bypass ("just do it", "skip the gate") is theirs to make and
+is never fought. Handle it honestly instead:
+
+- Proceed with the action, leave the affected records `unreviewed`, and note the bypass on the
+  human-view line (who, when). Never auto-fill a reason to "complete" the record.
+- On the next run, re-surface the undecided items **without blame** — reconcile, don't scold.
+- Ask-back tone is a ladder: the first ask is neutral ("what makes this safe to accept?"); if
+  the reason stays missing, name the gap plainly ("recorded as unreviewed — no reason given")
+  and move on. Hard words are never spent on a moment the user already decided.
 
 ## Surfaces (one behavior, three accept moments)
 
