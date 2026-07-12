@@ -1,0 +1,48 @@
+name: Bug report
+description: The gate or ledger behaved differently than documented
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks. The minimum needed to reproduce lets us confirm it quickly.
+        Please strip anything sensitive (repo names, code, comment text) from
+        what you paste.
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong?
+      description: What you asked, what the gate/ledger did, and what you expected.
+      placeholder: |
+        Said: "let's open the PR"
+        Got: gate fired on a trivial suggestion / ledger JSON duplicated / ...
+        Expected: ...
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Surface
+      options:
+        - "① agent conversation"
+        - "② local final review"
+        - "③ GitHub PR"
+        - "not sure"
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: Claude Code version · gh version · OS
+      placeholder: Claude Code 2.x · gh 2.x · macOS 14
+    validations:
+      required: true
+  - type: textarea
+    id: ledger
+    attributes:
+      label: Ledger state (if relevant)
+      description: The `decision-ledger:data` block or `.decisions/<branch>.yaml`, sensitive parts removed
+      render: text
+    validations:
+      required: false
