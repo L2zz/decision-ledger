@@ -23,9 +23,12 @@ issues no one has decided yet"`.
 1. **Open an issue first** (required for non-trivial changes) — this repo's CI
    rejects PRs that don't reference one.
 2. Branch: `feature/<issue-number>-<slug>`. Keep PRs focused.
-3. Commits: `<type>: <subject>` (imperative, English), linking the issue
-   (`#N`) — e.g. `docs: clarify reason-required rule (#12)`.
-4. Docs are bilingual: update `README.md` (English, canonical) and mirror the
+3. Commits: `(#N) <type>: <subject>` (imperative, English; `N` = the issue) —
+   e.g. `(#12) docs: clarify the reason-required rule`.
+4. PR titles carry the same `(#N)` prefix. PRs are **squash-merged** — one
+   commit per issue on `main` — so the squash title stays convention-formed
+   however many commits the branch has.
+5. Docs are bilingual: update `README.md` (English, canonical) and mirror the
    change in `README.ko.md`.
 
 ## Design invariants (read before proposing behavior changes)
