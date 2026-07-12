@@ -17,7 +17,7 @@ accountable for it.
 | | |
 |---|---|
 | Core behavior | just before an accept takes effect, put the decider in front of the evidence, confirm the premise, record the decision with its reason |
-| Surfaces | ① agent conversation (before PR open · push · a risky command) ② local final review ③ GitHub PR (gh wrapper) |
+| Surfaces | agent conversation (before PR open · push · a risky command) · local final review · GitHub PR (gh wrapper) |
 | What it is not | not an AI reviewer (generates zero review comments) — and it never decides for you |
 | The record | one Decision Record per issue: who · what · why · on which evidence |
 | Maturity | v0.1 prototype (a Claude Code skill); manually verified on one live test PR, no automated tests |
@@ -27,12 +27,12 @@ accountable for it.
 
 1. [Background](#1-background)
 2. [The core behavior](#2-the-core-behavior)
-3. [Three surfaces](#3-three-surfaces)
+3. [Surfaces](#3-surfaces)
 4. [Example](#4-example)
 5. [The record](#5-the-record)
 6. [Design invariants](#6-design-invariants)
 7. [Quick start](#7-quick-start)
-8. [Prior art](#8-prior-art)
+8. [Related work](#8-related-work)
 9. [License](#9-license)
 
 ## 1. Background
@@ -94,9 +94,9 @@ only just before a decision takes effect          ← rare and selective (final 
 The three surfaces below are wrappers around this one behavior, each at its own
 accept moment.
 
-## 3. Three surfaces
+## 3. Surfaces
 
-### ① Agent conversation — the gate at accept moments
+### Agent conversation — the gate at accept moments
 
 Working with an agent, the final moments arrive in conversation: "shall we open
 the PR?", just before a push, just before approving a risky command. The gate
@@ -104,13 +104,13 @@ opens the real target — which repo and branch receive what, what a command
 actually touches — never a summary card, and proceeds only after the premise is
 confirmed.
 
-### ② Local final review — before the PR exists
+### Local final review — before the PR exists
 
 Before pushing, consume the findings of local reviews (self-review, a
 cross-model review), run the same gate, and store the ledger in the same record
 format as `.decisions/<branch>.yaml` (slashes in branch names sanitized to `-`).
 
-### ③ GitHub PR — the gh wrapper
+### GitHub PR — the gh wrapper
 
 Read the review comments already on the PR (CodeRabbit, Codex, Claude, humans —
 inline + top-level) via the API; no cooperation from the tools is needed.
@@ -129,7 +129,7 @@ event chase.
 
 ## 4. Example
 
-On the conversation surface (①), just before opening a PR:
+On the conversation surface, just before opening a PR:
 
 ```
 You:   let's open the PR
@@ -141,7 +141,7 @@ You:   retry-002 is harmless, do_request is idempotent. Migration: down script c
 Gate:  Recorded (2/2). Opening the PR.
 ```
 
-On the GitHub surface (③), the ledger as recorded in the PR body — exactly the
+On the GitHub surface, the ledger as recorded in the PR body — exactly the
 flow verified on a live test PR:
 
 ```md
@@ -243,7 +243,7 @@ The gate detects the current surface (a conversation decision, a local review,
 or an open PR) and runs the same behavior. Re-running is idempotent — it
 updates the existing ledger instead of duplicating it.
 
-## 8. Prior art
+## 8. Related work
 
 - [Belzak et al. 2025 — "When Machines Mislead"](https://aclanthology.org/2025.aimecon-wip.11.pdf):
   the Duolingo proctoring study (fake-signal rejection 50%→71% under
@@ -255,7 +255,7 @@ updates the existing ledger instead of duplicating it.
 - [ADR](https://github.com/joelparkerhenderson/architecture-decision-record):
   the record form, applied here per approval decision instead of per
   architecture choice.
-- [SARIF](https://sarifweb.azurewebsites.net/): adjacent prior art for finding
+- [SARIF](https://sarifweb.azurewebsites.net/): an adjacent standard for finding
   interchange. Decision Ledger currently consumes PR review comments, not SARIF
   files; if SARIF input is ever added it would be as one more source, not a
   reinvention.

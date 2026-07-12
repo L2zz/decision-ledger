@@ -1,6 +1,6 @@
 ---
 name: decision-ledger
-description: One behavior — "do you actually know what you're approving?" — applied at final accept moments. Just before a decision takes effect (opening/merging a PR, pushing, approving a risky action, closing a final review), put the decider in front of the evidence, ask the premise (not the conclusion), require a reason for risky transitions, and record the decision (Decision Record) with who/what/why/evidence. Three surfaces: ① agent conversation ("let's open the PR / 이제 PR 올리자 / push 하기 전에 / 머지해도 돼?") ② local final review ("final review / 최종 리뷰하자") ③ GitHub PR ("review ledger / 결정 정리해줘 / 아직 결정 안 된 것만 보여줘"). It consumes reviews, never generates them. DO NOT fire on mid-work or every suggestion — final gates only. DO NOT decide for the user or fabricate reasons.
+description: One behavior — "do you actually know what you're approving?" — applied at final accept moments. Just before a decision takes effect (opening/merging a PR, pushing, approving a risky action, closing a final review), put the decider in front of the evidence, ask the premise (not the conclusion), require a reason for risky transitions, and record the decision (Decision Record) with who/what/why/evidence. Surfaces: agent conversation ("let's open the PR / 이제 PR 올리자 / push 하기 전에 / 머지해도 돼?"), local final review ("final review / 최종 리뷰하자"), GitHub PR ("review ledger / 결정 정리해줘 / 아직 결정 안 된 것만 보여줘"). It consumes reviews, never generates them. DO NOT fire on mid-work or every suggestion — final gates only. DO NOT decide for the user or fabricate reasons.
 ---
 
 # decision-ledger — the gate and ledger at accept moments
@@ -22,7 +22,7 @@ only just before a decision takes effect          ← rare and selective (final 
 
 Positioning: **a comprehension-and-accountability layer, not a reviewer.** It generates zero
 review comments and needs zero cooperation from review tools — it consumes what already exists.
-Cross-tool protocol adoption is explicitly NOT a goal. Prior art: CFF (Buçinca 2021) for the
+Cross-tool protocol adoption is explicitly NOT a goal. Related work: CFF (Buçinca 2021) for the
 gate; ADR for the record; SARIF is adjacent (finding interchange — may someday be consumed,
 never reinvented).
 
@@ -45,23 +45,23 @@ localized. Resolution: explicit request > `OUTPUT_LANG` > project CLAUDE.md lang
 
 When gated, state in one line which final gate triggered it.
 
-## Three surfaces (one behavior, three accept moments)
+## Surfaces (one behavior, three accept moments)
 
-### ① Agent conversation — decisions made in session
+### Agent conversation — decisions made in session
 
 "Let's open the PR", just before push, a risky command approval. Open the **real target** —
 which repo/branch receives what, the actual diff summary, what a command actually touches —
 never a summarized option card. Confirm the premise ("this is an X-kind action; did you check
 Y?"), collect reasons for risk-accepts, record, then proceed. Undecided ledger issues from
-surfaces ②/③ resurface here at the final moment.
+the local and GitHub surfaces resurface here at the final moment.
 
-### ② Local final review — before a PR exists
+### Local final review — before a PR exists
 
 Consume findings from local reviews (self-review, fresh-eye, cross-model), run the same gate,
 store the ledger as `.decisions/<branch>.yaml` (slashes in branch names sanitized to `-`), same
 record format. A local ledger can later be pushed into a PR body unchanged.
 
-### ③ GitHub PR — the gh wrapper
+### GitHub PR — the gh wrapper
 
 Consume every review comment (inline + top-level; humans are first-class sources):
 
@@ -80,7 +80,7 @@ missing; never produces/completes/upgrades a decision. Measured: review-comment 
 do NOT fire Actions → design as a reconcile loop (re-read all comments + ledger on any trigger,
 recompute idempotently), not an event chase.
 
-## Flow (surfaces ②/③)
+## Flow (local & GitHub surfaces)
 
 1. **Consume** — gather findings from all reviewers (see surface sections).
 2. **Cluster** — merge duplicate findings into issues; collect `evidence[]` pointers and

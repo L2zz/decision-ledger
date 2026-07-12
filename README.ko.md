@@ -15,7 +15,7 @@ Decision Ledger는 하나의 동작을 정의합니다 — **"이 결정, 알고
 | | |
 |---|---|
 | 핵심 동작 | 억셉 직전, 결정자를 증거 앞에 세우고 전제를 확인시킨 뒤 이유와 함께 기록합니다 |
-| 표면 | ① 대화 세션(PR 열기·push·위험 커맨드 직전) ② 로컬 최종 리뷰 ③ GitHub PR(gh 래퍼) |
+| 표면 | 대화 세션(PR 열기·push·위험 커맨드 직전) · 로컬 최종 리뷰 · GitHub PR(gh 래퍼) |
 | 무엇이 아닌가 | AI 리뷰어가 아닙니다(리뷰 코멘트 0 생성) — 대신 결정해 주지도 않습니다 |
 | 기록 | 이슈당 Decision Record 하나: 누가 · 무엇을 · 왜 · 어떤 증거를 보고 |
 | 성숙도 | v0.1 프로토타입(Claude Code 스킬); 라이브 테스트 PR 1건에서 수동 검증, 자동화 테스트 없음 |
@@ -25,12 +25,12 @@ Decision Ledger는 하나의 동작을 정의합니다 — **"이 결정, 알고
 
 1. [배경](#1-배경)
 2. [핵심 동작](#2-핵심-동작)
-3. [세 가지 표면](#3-세-가지-표면)
+3. [표면](#3-표면)
 4. [예시](#4-예시)
 5. [기록 (Decision Record)](#5-기록-decision-record)
 6. [설계 불변식](#6-설계-불변식)
 7. [빠른 시작](#7-빠른-시작)
-8. [프리어 아트](#8-프리어-아트)
+8. [관련 연구·참조](#8-관련-연구참조)
 9. [라이선스](#9-라이선스)
 
 ## 1. 배경
@@ -85,22 +85,22 @@ Decision Ledger가 그 레이어입니다.
 
 아래 세 표면은 이 동작 하나를 각자의 억셉 순간에 감싼 래퍼입니다.
 
-## 3. 세 가지 표면
+## 3. 표면
 
-### ① 대화 세션 — 억셉 순간의 게이트
+### 대화 세션 — 억셉 순간의 게이트
 
 에이전트와 작업하다 최종 순간이 올 때: "이제 PR 올릴까?", push 직전, 위험한
 커맨드 승인 직전. 게이트는 요약 카드가 아니라 실제 대상을 폅니다 — 어느 레포의
 어느 브랜치에 무엇이 들어가는지, 이 커맨드가 실제로 무엇을 건드리는지 — 그리고
 전제를 확인한 뒤에만 진행합니다.
 
-### ② 로컬 최종 리뷰 — PR 이전
+### 로컬 최종 리뷰 — PR 이전
 
 push 전에 로컬 리뷰(자체 리뷰, 다른 모델 교차 리뷰)의 finding을 소비해 같은
 게이트를 돌리고, ledger를 같은 레코드 포맷으로 `.decisions/<branch>.yaml`(브랜치명의
 슬래시는 `-`로 정규화)에 남깁니다.
 
-### ③ GitHub PR — gh 래퍼
+### GitHub PR — gh 래퍼
 
 PR에 이미 달린 리뷰 코멘트(CodeRabbit, Codex, Claude, 사람 — 인라인 + 톱레벨)를
 API로 읽습니다. 도구 쪽 협조는 필요 없습니다. 리뷰어들이 같은 문제를 지적한
@@ -117,7 +117,7 @@ JSON, 한곳에.
 
 ## 4. 예시
 
-대화 표면(①)에서, PR 열기 직전:
+대화 표면에서, PR 열기 직전:
 
 ```
 사용자: 이제 PR 올리자
@@ -129,7 +129,7 @@ JSON, 한곳에.
 게이트: 기록했습니다 (2/2). PR을 엽니다.
 ```
 
-GitHub 표면(③)에서, PR 본문에 기록된 ledger — 아래는 라이브 테스트 PR에서 검증된
+GitHub 표면에서, PR 본문에 기록된 ledger — 아래는 라이브 테스트 PR에서 검증된
 흐름 그대로입니다:
 
 ```md
@@ -227,7 +227,7 @@ curl -fsSL https://raw.githubusercontent.com/L2zz/decision-ledger/main/SKILL.md 
 동작을 돌립니다. 재실행은 멱등입니다 — 기존 ledger를 갱신하지 중복 생성하지
 않습니다.
 
-## 8. 프리어 아트
+## 8. 관련 연구·참조
 
 - [Belzak et al. 2025 — "When Machines Mislead"](https://aclanthology.org/2025.aimecon-wip.11.pdf):
   Duolingo 감독 연구(증거 중심 가이드라인 아래 가짜 신호 거절 50%→71%, 명시된
@@ -237,7 +237,7 @@ curl -fsSL https://raw.githubusercontent.com/L2zz/decision-ledger/main/SKILL.md 
   않았다는 근거이기도 합니다.
 - [ADR](https://github.com/joelparkerhenderson/architecture-decision-record):
   기록 양식. 여기서는 아키텍처 선택 단위가 아니라 승인 결정 단위로 적용합니다.
-- [SARIF](https://sarifweb.azurewebsites.net/): finding 교환의 인접 프리어 아트.
+- [SARIF](https://sarifweb.azurewebsites.net/): finding 교환의 인접 표준.
   Decision Ledger는 현재 PR 리뷰 코멘트를 소비하며 SARIF 파일은 읽지 않습니다.
   SARIF 입력이 추가된다면 소스 하나가 더해지는 것이지 재발명이 아닙니다.
 - AI 코드리뷰 도구들(CodeRabbit, Codex, Greptile, …): 이 프로젝트가 소비하는

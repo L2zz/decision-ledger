@@ -24,9 +24,9 @@ body:
     attributes:
       label: Surface
       options:
-        - "① agent conversation"
-        - "② local final review"
-        - "③ GitHub PR"
+        - "agent conversation"
+        - "local final review"
+        - "GitHub PR"
         - "not sure"
     validations:
       required: true
