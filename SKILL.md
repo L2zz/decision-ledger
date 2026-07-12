@@ -72,7 +72,20 @@ gh api repos/<owner>/<repo>/issues/<n>/comments --paginate --jq '.[] | {id, user
 
 Cluster duplicates across reviewers into one issue each (Codex #12 + CodeRabbit #8 → one
 issue), keep deep links to every source comment as evidence. Gate, then persist to the PR body
-via `gh pr edit <n> --body-file` — see store format below.
+via `gh pr edit <n> --body-file` — with two robustness rules, because the PR body is shared,
+mutable state:
+
+- **Concurrent-safe writes (compare-and-swap).** Other bots and humans edit the body too. Never
+  write from a stale read: re-fetch the body immediately before writing, splice only the own
+  section (from the `<!-- decision-ledger -->` marker through the end of the
+  `decision-ledger:data` block) into the *fresh* body, write, then re-fetch and verify the
+  section landed intact. If the body changed underneath, redo from a fresh read (up to 3
+  attempts), then stop and report — never clobber someone else's edit.
+- **Damaged-ledger recovery.** If the `decision-ledger:data` block is missing or unparsable
+  (hand-edited, truncated), do not wipe and do not guess: rebuild what is recoverable from the
+  human checklist lines, mark the rest `unreviewed`, show the user exactly what was lost, and
+  only then rewrite. If nothing is recoverable, operate read-only (report, don't write) until
+  the user confirms a rebuild.
 
 Planned (v0.2, post-MVP): a **scribe GitHub Action** for teammates without an agent session —
 records only decisions humans actually stated in plain PR comments, asks back when a reason is
