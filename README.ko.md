@@ -144,7 +144,7 @@ Decided **2/4** · `accepted_risk` / `dismissed` require a reason.
 - [ ] sources: human:jihoon · evidence: [comment](#issuecomment-…)
 
 <!-- decision-ledger:data
-[{"id":"retry-001","status":"requires_fix", …}]
+{"schema_version":"decision-ledger.v1","records":[{"id":"retry-001","status":"requires_fix", …}]}
 -->
 ```
 
@@ -155,19 +155,9 @@ Decided **2/4** · `accepted_risk` / `dismissed` require a reason.
 
 이슈 하나가 **Decision Record** 하나로 저장됩니다:
 
-```json
-{
-  "id": "retry-001",
-  "title": "retry() discards success/failure (returns None)",
-  "status": "requires_fix",
-  "reason": "",
-  "confidence": "high",
-  "evidence": ["github://comment/3563220095", "github://comment/3563220112"],
-  "sources": ["codex", "coderabbit"],
-  "decided_by": "jihoon",
-  "recommendation": "requires_fix"
-}
-```
+<!-- decision-ledger:data
+{"schema_version":"decision-ledger.v1","records":[{"id":"retry-001","status":"requires_fix", …}]}
+-->
 
 | status | 뜻 | 이유 필수 |
 |---|---|---|
@@ -181,6 +171,11 @@ Decided **2/4** · `accepted_risk` / `dismissed` require a reason.
 표시합니다(`high` = 추적·재현됨, `speculative` = 패턴 매칭만). speculative 이슈가
 먼저 표시되어, 근거가 약한 finding이 추적된 finding과 같은 권위로 다뤄지는 대신
 검증부터 받게 됩니다.
+
+불변식에서 따라오는 필드 규칙 두 가지: `reason`은 **사람 전용**입니다 — 에이전트의 판단은
+`recommendation_rationale`에 적히고, `reason`은 사람이 말하기 전까지 비어 있습니다. 그리고
+저장소는 버전 봉투(`schema_version: decision-ledger.v1`)로, 다시 쓸 때 모르는 필드를 보존해
+오늘의 기록이 이후 버전에서도 읽힙니다.
 
 크로스툴 프로토콜 채택은 명시적으로 **목표가 아닙니다**. Decision Record는 먼저 당신 결정의
 책임 기록입니다. 언젠가 다른 도구가 읽거나 내보낸다면 보너스일 뿐, 의존성이

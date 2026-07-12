@@ -85,7 +85,8 @@ recompute idempotently), not an event chase.
 1. **Consume** — gather findings from all reviewers (see surface sections).
 2. **Cluster** — merge duplicate findings into issues; collect `evidence[]` pointers and
    `sources[]` (tool names or `human:<login>`).
-3. **Recommend + evidence** — draft a suggested status + reason per issue; mark `confidence`
+3. **Recommend + evidence** — draft a suggested status per issue and put the *why* into
+   `recommendation_rationale` — never into `reason` (human-only); mark `confidence`
    honestly (`high` = traced/reproduced, `speculative` = pattern-matched only); surface
    speculative first. Do not decide.
 4. **Gate** — put the human in front of the evidence (the real diff and the real comment — on
@@ -97,26 +98,46 @@ recompute idempotently), not an event chase.
 5. **Persist** — machine-written, human-read. Idempotent: re-read the hidden JSON, update in
    place, never duplicate. Nobody hand-edits ledger markdown.
 
-## Decision Record (schema v0, emergent)
+## Decision Record (schema v1)
 
-Minimal on purpose — grow it only when the skill actually needs a field.
+Minimal on purpose — grow it only when the skill actually needs a field. The store is a
+versioned envelope; preserve unknown fields on rewrite (forward compatibility).
 
 ```json
 {
-  "id": "sec-001",
-  "title": "retry() leaks token on 3rd attempt",
-  "status": "unreviewed",
-  "reason": "",
-  "confidence": "speculative",
-  "evidence": ["github://comment/3559386973", "local://fresh-eye-review#3"],
-  "sources": ["codex", "coderabbit", "human:jihoon"],
-  "decided_by": null,
-  "recommendation": "needs_human"
+  "schema_version": "decision-ledger.v1",
+  "records": [
+    {
+      "id": "sec-001",
+      "title": "retry() leaks token on 3rd attempt",
+      "status": "unreviewed",
+      "reason": "",
+      "recommendation": "needs_human",
+      "recommendation_rationale": "return value discarded in a loop — pattern-matched, not traced",
+      "confidence": "speculative",
+      "evidence": ["github://acme/api/pull/41/comment/3559386973", "local://fresh-eye-review#3"],
+      "sources": ["codex", "coderabbit", "human:jihoon"],
+      "decided_by": null,
+      "created_at": "2026-07-12T09:15:00Z",
+      "decided_at": null
+    }
+  ]
 }
 ```
 
 `status` enum: `unreviewed` · `requires_fix` · `accepted_risk` · `dismissed` (false positive) ·
 `resolved` (was requires_fix, now fixed). `reason` required for `accepted_risk` / `dismissed`.
+
+Field rules:
+- **`reason` is human-only.** Never prefilled, suggested into, or edited by the agent — it stays
+  empty until the human states one. The agent's own thinking lives in
+  `recommendation_rationale`; keeping the two apart is what makes "reasons are never
+  fabricated" checkable.
+- **Timestamps** are ISO-8601 UTC: `created_at` when the record first appears, `decided_at` when
+  a human sets a non-default status.
+- **Evidence URIs are canonical**: `github://<owner>/<repo>/pull/<n>/comment/<id>` (append
+  `?sha=…&path=…&line=…` when known — lets a later pass flag stale evidence after a
+  force-push) and `local://<reviewer>#<n>`.
 
 ## Store format
 
@@ -136,7 +157,7 @@ Decided **2/4** · `accepted_risk` / `dismissed` require a reason.
 - [ ] sources: human:jihoon · evidence: [comment](#issuecomment-…)
 
 <!-- decision-ledger:data
-[{"id":"retry-001","status":"requires_fix", …}]
+{"schema_version":"decision-ledger.v1","records":[{"id":"retry-001","status":"requires_fix", …}]}
 -->
 ```
 

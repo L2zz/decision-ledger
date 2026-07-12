@@ -156,7 +156,7 @@ Decided **2/4** · `accepted_risk` / `dismissed` require a reason.
 - [ ] sources: human:jihoon · evidence: [comment](#issuecomment-…)
 
 <!-- decision-ledger:data
-[{"id":"retry-001","status":"requires_fix", …}]
+{"schema_version":"decision-ledger.v1","records":[{"id":"retry-001","status":"requires_fix", …}]}
 -->
 ```
 
@@ -170,15 +170,23 @@ Each issue is stored as one **Decision Record**:
 
 ```json
 {
-  "id": "retry-001",
-  "title": "retry() discards success/failure (returns None)",
-  "status": "requires_fix",
-  "reason": "",
-  "confidence": "high",
-  "evidence": ["github://comment/3563220095", "github://comment/3563220112"],
-  "sources": ["codex", "coderabbit"],
-  "decided_by": "jihoon",
-  "recommendation": "requires_fix"
+  "schema_version": "decision-ledger.v1",
+  "records": [
+    {
+      "id": "retry-001",
+      "title": "retry() discards success/failure (returns None)",
+      "status": "requires_fix",
+      "reason": "",
+      "recommendation": "requires_fix",
+      "recommendation_rationale": "always returns None — callers cannot see the outcome",
+      "confidence": "high",
+      "evidence": ["github://acme/api/pull/41/comment/3563220095"],
+      "sources": ["codex", "coderabbit"],
+      "decided_by": "jihoon",
+      "created_at": "2026-07-12T09:15:00Z",
+      "decided_at": "2026-07-12T10:02:00Z"
+    }
+  ]
 }
 ```
 
@@ -194,6 +202,11 @@ Each issue is stored as one **Decision Record**:
 the decider (`high` = traced or reproduced, `speculative` = pattern-matched
 only). Speculative issues are surfaced first, so weakly grounded findings must
 be verified instead of being treated with the same authority as traced ones.
+
+Two field rules follow from the invariants: `reason` is **human-only** — the agent's own
+thinking goes to `recommendation_rationale`, and `reason` stays empty until a human states
+one. And the store is a versioned envelope (`schema_version: decision-ledger.v1`) that
+preserves unknown fields on rewrite, so records written today survive future versions.
 
 Cross-tool protocol adoption is explicitly **not** a goal. A decision record is first an
 accountability record of your own decisions; if other tools read or emit it
