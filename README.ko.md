@@ -3,7 +3,7 @@
 [English](README.md) · **한국어**
 
 Decision Ledger는 하나의 동작을 정의합니다 — **"이 결정, 알고 승인하는 건가요?"**
-결정이 효력을 갖기 직전에 — finding 억셉, PR 열기, push, 머지 — 결정자를 증거
+최종 전제 게이트와 그 Decision Record를 함께 소유합니다. 결정이 효력을 갖기 직전에 — finding 억셉, PR 열기, push, 머지 — 결정자를 증거
 앞에 세우고, 결론이 아니라 전제를 확인하고, 결정을 이유와 함께 기록합니다. 이
 동작은 억셉이 일어나는 곳 어디에나 적용됩니다: 에이전트와의 대화, 로컬 최종
 리뷰, 그리고 GitHub PR(gh 래퍼). 이 게이트가 도는 곳에서 "억셉"은 더 이상
@@ -85,6 +85,24 @@ Decision Ledger가 그 레이어입니다.
 
 아래 세 표면은 이 동작 하나를 각자의 억셉 순간에 감싼 래퍼입니다.
 
+### 게이트 메커니즘
+
+게이트는 ledger 옆에 따로 겹쳐 놓는 제품이 아닙니다. 각 억셉 대상마다 실제 증거를
+보는 사람이 구체적인 전제에 능동적으로 답합니다: `confirmed`, `checked — it is
+wrong`, `skip`. 잘못됨 확인은 `premise_outcome: checked_wrong`으로 기록할 뿐 자동으로
+결정으로 바꾸지 않고, 건너뜀은 `premise_outcome: skipped`으로 기록하며 항목을
+`unreviewed`로 남깁니다. GitHub에서는 아래 세 사람이 조작하는 체크박스를 모두
+렌더하고, 정확히 하나가 체크돼야 파서가 레코드를 갱신합니다. 0개 또는 여러 개면
+게이트를 다시 엽니다. 대화에서는 같은 machine value로 인터랙티브 응답을 받습니다.
+에이전트가 대신 체크하지 않습니다. 같은 이벤트에 범용 LGTM 게이트를 하나 더 돌리는
+것은 금지합니다. 마찰이 겹치면 검증이 아니라 클릭스루를 학습시키기 때문입니다.
+
+```md
+- [ ] `premise:confirmed` — 독립적으로 확인함
+- [ ] `premise:checked_wrong` — 전제 또는 증거가 잘못됨
+- [ ] `premise:skipped` — 이 이슈를 unreviewed로 남김
+```
+
 ## 3. 표면
 
 ### 대화 세션 — 억셉 순간의 게이트
@@ -141,10 +159,13 @@ Decided **2/4** · `accepted_risk` / `dismissed` require a reason.
 - [x] requires_fix — sources: Codex, CodeRabbit · evidence: [Codex](#discussion_r…) · [CodeRabbit](#discussion_r…)
 
 **retry-004 · naming nit · `unreviewed` — bare "lgtm" rejected, reason requested**
-- [ ] sources: human:jihoon · evidence: [comment](#issuecomment-…)
+- [ ] `premise:confirmed` — 독립적으로 확인함
+- [ ] `premise:checked_wrong` — 전제 또는 증거가 잘못됨
+- [ ] `premise:skipped` — 이 이슈를 unreviewed로 남김
+- sources: human:jihoon · evidence: [comment](#issuecomment-…)
 
 <!-- decision-ledger:data
-[{"id":"retry-001","status":"requires_fix", …}]
+[{"id":"retry-001","premise_outcome":"confirmed","status":"requires_fix", …}]
 -->
 ```
 
@@ -159,6 +180,7 @@ Decided **2/4** · `accepted_risk` / `dismissed` require a reason.
 {
   "id": "retry-001",
   "title": "retry() discards success/failure (returns None)",
+  "premise_outcome": "confirmed",
   "status": "requires_fix",
   "reason": "",
   "confidence": "high",
@@ -176,6 +198,10 @@ Decided **2/4** · `accepted_risk` / `dismissed` require a reason.
 | `accepted_risk` | 인지하고 감수함, 이유 명시 | **예** |
 | `dismissed` | 오탐으로 판정 | **예** |
 | `resolved` | `requires_fix`였다가 수정 완료 | 아니오 |
+
+`premise_outcome`은 증거 확인을 결정과 별도로 기록합니다: `unconfirmed`(필드가 없는
+기존 레코드 포함), `confirmed`, `checked_wrong`, `skipped`. `confirmed`일 때만 결정
+status를 정할 수 있으며, `checked_wrong`과 `skipped`는 `unreviewed`를 유지합니다.
 
 `confidence`는 결정자에게 닿기 전에 finding이 실제로 얼마나 검증됐는지를
 표시합니다(`high` = 추적·재현됨, `speculative` = 패턴 매칭만). speculative 이슈가
@@ -205,6 +231,8 @@ Decided **2/4** · `accepted_risk` / `dismissed` require a reason.
    돕니다 — 모든 제안마다 뜨면, 게이트를 클릭으로 넘기는 훈련만 시킵니다.
 6. **정직한 확신 표시.** 검증된 finding과 추측(speculative)은 구분해 표시하고
    (`confidence` 필드), 추측부터 결정자의 주의를 받습니다.
+7. **최종 게이트는 하나입니다.** 전제 확인 UX는 Decision Ledger의 Gate 단계이며,
+   같은 이벤트에 병렬 최종 게이트가 발화하면 안 됩니다.
 
 ## 7. 빠른 시작
 
