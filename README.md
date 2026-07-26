@@ -3,7 +3,8 @@
 **English** · [한국어](README.ko.md)
 
 Decision Ledger defines one behavior — **"do you actually know what you're
-approving?"** Just before a decision takes effect — accepting a finding,
+approving?"** It owns both the final premise gate and its Decision Record.
+Just before a decision takes effect — accepting a finding,
 opening a PR, pushing, merging — the decider is put in front of the evidence,
 asked about the premise rather than the conclusion, and the decision is
 recorded with its reason. That behavior applies wherever accepting happens: in
@@ -93,6 +94,17 @@ only just before a decision takes effect          ← rare and selective (final 
 
 The three surfaces below are wrappers around this one behavior, each at its own
 accept moment.
+
+### The gate mechanism
+
+The gate is not a separate product layered beside the ledger. For each accept
+target, the person actively answers the concrete premise while viewing the
+evidence: `confirmed`, `checked — it is wrong`, or `skip`. A wrong check is
+recorded as a signal, not silently turned into a decision; a skip leaves the
+item `unreviewed`. GitHub renders the premise as a user-operated checkbox and
+conversation uses an interactive answer. The agent never checks it for the
+person. Running a second generic LGTM gate at the same event is prohibited:
+duplicate friction teaches click-through instead of verification.
 
 ## 3. Surfaces
 
@@ -221,6 +233,8 @@ These are what keep the tool from regressing into a nicer-looking rubber stamp.
 6. **Honest confidence.** Verified vs. speculative findings are marked as such
    (the `confidence` field), and speculative ones get the decider's attention
    first.
+7. **One final gate.** The premise-check UX is a Gate step of Decision Ledger;
+   no parallel final-accept gate may fire for the same event.
 
 ## 7. Quick start
 

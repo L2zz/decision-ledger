@@ -20,8 +20,10 @@ only just before a decision takes effect          ← rare and selective (final 
   4) record the decision with its reason          ← who · what · why · on which evidence
 ```
 
-Positioning: **a comprehension-and-accountability layer, not a reviewer.** It generates zero
-review comments and needs zero cooperation from review tools — it consumes what already exists.
+Positioning: **a comprehension-and-accountability layer, not a reviewer.** It owns the final
+accept gate and the decision record together: the gate makes understanding observable; the
+record makes the resulting judgment accountable. It generates zero review comments and needs
+zero cooperation from review tools — it consumes what already exists.
 Cross-tool protocol adoption is explicitly NOT a goal. Related work: CFF (Buçinca 2021) for the
 gate; ADR for the record; SARIF is adjacent (finding interchange — may someday be consumed,
 never reinvented).
@@ -44,6 +46,20 @@ localized. Resolution: explicit request > `OUTPUT_LANG` > project CLAUDE.md lang
 - Explicit request ("gate this", "결정 정리해줘").
 
 When gated, state in one line which final gate triggered it.
+
+### Gate mechanism — the premise check belongs here
+
+For every accept target, make the decider actively answer its concrete premise while looking at
+the real evidence. Render it as an interactive control where the surface permits it:
+
+- `confirmed` — independently checked; the human may now state a decision.
+- `checked — it is wrong` — capture that signal; do not silently upgrade it to a decision.
+- `skip` — keep the item `unreviewed`; it never substitutes for a reasoned acceptance.
+
+GitHub uses a human-operated `- [ ]` checkbox beside the evidence; conversation uses an
+interactive answer. The agent never ticks a checkbox or invents a response. This is the only
+final-accept premise gate: do not layer a separate generic LGTM gate on the same event, because
+two gates train click-through rather than independent verification.
 
 ## Surfaces (one behavior, three accept moments)
 
@@ -90,7 +106,8 @@ recompute idempotently), not an event chase.
    speculative first. Do not decide.
 4. **Gate** — put the human in front of the evidence (the real diff and the real comment — on
    the PR screen, or the actual code shown locally; NEVER a detached summary picker), then
-   capture the decision with minimal keystrokes: the human states it in natural language
+   collect the premise outcome (`confirmed`, `checked — it is wrong`, or `skip`), then capture
+   the decision with minimal keystrokes: the human states it in natural language
    ("retry-002 accepted_risk: idempotent, internal") and the machinery writes the ledger.
    Friction belongs on judgment, never on data entry. Enforce: `accepted_risk`/`dismissed`
    require a reason — a bare "lgtm" is rejected with an ask-back; reasons are never fabricated.
@@ -155,6 +172,8 @@ one if none).
 - DO NOT fabricate or complete reasons; a bare "ok/lgtm" stays `unreviewed` with an ask-back.
 - DO NOT dress up unverified findings as high confidence.
 - DO NOT touch anything outside the ledger (PR-body section / `.decisions/` file).
+- DO NOT run or retain a second final-accept gate beside this one; reusable gate UX belongs in
+  this Gate step, while the Decision Record remains its accountability outcome.
 - DO NOT depend on review tools emitting structured output — parse existing comments.
 
 ## Relationships
