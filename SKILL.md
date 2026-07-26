@@ -52,14 +52,25 @@ When gated, state in one line which final gate triggered it.
 For every accept target, make the decider actively answer its concrete premise while looking at
 the real evidence. Render it as an interactive control where the surface permits it:
 
-- `confirmed` — independently checked; the human may now state a decision.
-- `checked — it is wrong` — capture that signal; do not silently upgrade it to a decision.
-- `skip` — keep the item `unreviewed`; it never substitutes for a reasoned acceptance.
+- `confirmed` — persist `premise_outcome: confirmed`; the human may now state a decision.
+- `checked — it is wrong` — persist `premise_outcome: checked_wrong`; keep `status: unreviewed`
+  and never silently upgrade the signal to a decision.
+- `skip` — persist `premise_outcome: skipped`; keep `status: unreviewed`, because it never
+  substitutes for a reasoned acceptance.
 
-GitHub uses a human-operated `- [ ]` checkbox beside the evidence; conversation uses an
-interactive answer. The agent never ticks a checkbox or invents a response. This is the only
-final-accept premise gate: do not layer a separate generic LGTM gate on the same event, because
-two gates train click-through rather than independent verification.
+On GitHub, render all three visible controls and parse exactly one checked control:
+
+```md
+- [ ] `premise:confirmed` — independently checked
+- [ ] `premise:checked_wrong` — the premise or evidence is wrong
+- [ ] `premise:skipped` — leave this issue unreviewed
+```
+
+Zero or multiple checked controls leave the existing record unchanged and reopen the gate. A
+conversation uses the same three machine values through an interactive answer. The agent never
+ticks a checkbox or invents a response. This is the only final-accept premise gate: do not layer
+a separate generic LGTM gate on the same event, because two gates train click-through rather than
+independent verification.
 
 ## Surfaces (one behavior, three accept moments)
 
@@ -106,8 +117,10 @@ recompute idempotently), not an event chase.
    speculative first. Do not decide.
 4. **Gate** — put the human in front of the evidence (the real diff and the real comment — on
    the PR screen, or the actual code shown locally; NEVER a detached summary picker), then
-   collect the premise outcome (`confirmed`, `checked — it is wrong`, or `skip`), then capture
-   the decision with minimal keystrokes: the human states it in natural language
+   collect and persist the premise outcome: `confirmed` permits the human to state a decision;
+   `checked_wrong` records only a wrong-check signal and leaves `status: unreviewed`; `skipped`
+   leaves `status: unreviewed`. Only after `confirmed`, capture the decision with minimal
+   keystrokes: the human states it in natural language
    ("retry-002 accepted_risk: idempotent, internal") and the machinery writes the ledger.
    Friction belongs on judgment, never on data entry. Enforce: `accepted_risk`/`dismissed`
    require a reason — a bare "lgtm" is rejected with an ask-back; reasons are never fabricated.
@@ -122,6 +135,7 @@ Minimal on purpose — grow it only when the skill actually needs a field.
 {
   "id": "sec-001",
   "title": "retry() leaks token on 3rd attempt",
+  "premise_outcome": "unconfirmed",
   "status": "unreviewed",
   "reason": "",
   "confidence": "speculative",
@@ -132,8 +146,10 @@ Minimal on purpose — grow it only when the skill actually needs a field.
 }
 ```
 
-`status` enum: `unreviewed` · `requires_fix` · `accepted_risk` · `dismissed` (false positive) ·
-`resolved` (was requires_fix, now fixed). `reason` required for `accepted_risk` / `dismissed`.
+`premise_outcome` enum: `unconfirmed` · `confirmed` · `checked_wrong` · `skipped`. Missing
+fields in older records are read as `unconfirmed`. `status` enum: `unreviewed` · `requires_fix` ·
+`accepted_risk` · `dismissed` (false positive) · `resolved` (was requires_fix, now fixed).
+`reason` required for `accepted_risk` / `dismissed`.
 
 ## Store format
 
@@ -150,10 +166,13 @@ Decided **2/4** · `accepted_risk` / `dismissed` require a reason.
 - [x] requires_fix — sources: Codex, CodeRabbit · evidence: [Codex](#discussion_r…) · [CodeRabbit](#discussion_r…)
 
 **retry-004 · naming nit · `unreviewed` — bare "lgtm" rejected, reason requested**
-- [ ] sources: human:jihoon · evidence: [comment](#issuecomment-…)
+- [ ] `premise:confirmed` — independently checked
+- [ ] `premise:checked_wrong` — the premise or evidence is wrong
+- [ ] `premise:skipped` — leave this issue unreviewed
+- sources: human:jihoon · evidence: [comment](#issuecomment-…)
 
 <!-- decision-ledger:data
-[{"id":"retry-001","status":"requires_fix", …}]
+[{"id":"retry-001","premise_outcome":"confirmed","status":"requires_fix", …}]
 -->
 ```
 

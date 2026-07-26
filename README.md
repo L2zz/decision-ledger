@@ -100,11 +100,20 @@ accept moment.
 The gate is not a separate product layered beside the ledger. For each accept
 target, the person actively answers the concrete premise while viewing the
 evidence: `confirmed`, `checked — it is wrong`, or `skip`. A wrong check is
-recorded as a signal, not silently turned into a decision; a skip leaves the
-item `unreviewed`. GitHub renders the premise as a user-operated checkbox and
-conversation uses an interactive answer. The agent never checks it for the
-person. Running a second generic LGTM gate at the same event is prohibited:
-duplicate friction teaches click-through instead of verification.
+recorded as `premise_outcome: checked_wrong`, not silently turned into a
+decision; a skip is recorded as `premise_outcome: skipped` and leaves the item
+`unreviewed`. GitHub renders all three user-operated controls below; exactly
+one must be checked for the parser to update the record. Zero or multiple
+checks reopen the gate. Conversation uses the same machine values through an
+interactive answer. The agent never checks them for the person. Running a
+second generic LGTM gate at the same event is prohibited: duplicate friction
+teaches click-through instead of verification.
+
+```md
+- [ ] `premise:confirmed` — independently checked
+- [ ] `premise:checked_wrong` — the premise or evidence is wrong
+- [ ] `premise:skipped` — leave this issue unreviewed
+```
 
 ## 3. Surfaces
 
@@ -165,10 +174,13 @@ Decided **2/4** · `accepted_risk` / `dismissed` require a reason.
 - [x] requires_fix — sources: Codex, CodeRabbit · evidence: [Codex](#discussion_r…) · [CodeRabbit](#discussion_r…)
 
 **retry-004 · naming nit · `unreviewed` — bare "lgtm" rejected, reason requested**
-- [ ] sources: human:jihoon · evidence: [comment](#issuecomment-…)
+- [ ] `premise:confirmed` — independently checked
+- [ ] `premise:checked_wrong` — the premise or evidence is wrong
+- [ ] `premise:skipped` — leave this issue unreviewed
+- sources: human:jihoon · evidence: [comment](#issuecomment-…)
 
 <!-- decision-ledger:data
-[{"id":"retry-001","status":"requires_fix", …}]
+[{"id":"retry-001","premise_outcome":"confirmed","status":"requires_fix", …}]
 -->
 ```
 
@@ -184,6 +196,7 @@ Each issue is stored as one **Decision Record**:
 {
   "id": "retry-001",
   "title": "retry() discards success/failure (returns None)",
+  "premise_outcome": "confirmed",
   "status": "requires_fix",
   "reason": "",
   "confidence": "high",
@@ -201,6 +214,11 @@ Each issue is stored as one **Decision Record**:
 | `accepted_risk` | known and accepted, with a stated reason | **yes** |
 | `dismissed` | judged a false positive | **yes** |
 | `resolved` | was `requires_fix`, now fixed | no |
+
+`premise_outcome` records the evidence check separately from the decision:
+`unconfirmed` (including older records with no field), `confirmed`,
+`checked_wrong`, or `skipped`. Only `confirmed` permits a decision status;
+`checked_wrong` and `skipped` retain `unreviewed`.
 
 `confidence` marks how far the finding was actually verified before reaching
 the decider (`high` = traced or reproduced, `speculative` = pattern-matched
